@@ -1,12 +1,32 @@
 # Table Schema Diff
 
-Compare the column names of two CSV files. A useful preflight for data pipelines before changing a producer or downstream schema.
+See what changed between two CSV headers before switching a downstream reader to a new export. The utility reads the first row of each file, not the body.
 
-```
+```sh
+printf 'id,price,qty
+1,100,2
+' > previous.csv
+printf 'id,currency,price,qty
+1,USD,100,2
+' > current.csv
 python table_schema_diff.py previous.csv current.csv
+```
+
+currency is reported as added, and price and qty both moved by one position. shared_order_changed is false because the relative order of the shared fields remained the same. This distinction is useful for separating harmless insertions from reordering in a positional parser.
+
+## Report fields
+
+- added, removed: names only on one side.
+- moved: zero-based previous/current positions of shared names that moved.
+- shared_order_changed: whether the relative ordering of shared columns changed.
+- identical: whether headers match exactly.
+
+Labels retain case and spaces; blank or duplicate column names fail validation. No inference of types, constraints or row-level differences. Valid comparisons emit JSON and exit 0 even if the headers differ; unreadable/invalid inputs exit 2.
+
+Requires Python 3.10+ with no third-party packages.
+
+```sh
 python -m unittest -v
 ```
 
-The report includes added/removed columns, absolute position changes of shared columns, and whether shared columns have been reordered. An insertion can move positions without reordering the shared columns. Case and spaces in names are preserved; blank or duplicate labels are rejected. Does not attempt to infer types or compare data rows.
-
-Python 3.10+, standard library only. MIT licensed. Issues and contributions welcome.
+MIT licensed.
