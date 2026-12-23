@@ -3,12 +3,8 @@
 See what changed between two CSV headers before switching a downstream reader to a new export. The utility reads the first row of each file, not the body.
 
 ```sh
-printf 'id,price,qty
-1,100,2
-' > previous.csv
-printf 'id,currency,price,qty
-1,USD,100,2
-' > current.csv
+printf 'id,price,qty\n1,100,2\n' > previous.csv
+printf 'id,currency,price,qty\n1,USD,100,2\n' > current.csv
 python table_schema_diff.py previous.csv current.csv
 ```
 
